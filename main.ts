@@ -8,7 +8,7 @@
 // so the badge and the check-in loop grow each other.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 
 const SENTENCE =
   "Give every holder one streak freeze earned by inviting a friend who mints the badge, so a missed day never breaks the habit and every invite adds a new mint.";
@@ -36,7 +36,10 @@ const charCount = validateSentence(SENTENCE);
 
 const botDir = process.env.MAKEFUN_BOT_DIR ?? ".";
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
-const targetDir = join(botDir, outDir);
+// Note: join() does NOT reset on an absolute second argument, so
+// join("/bot", "/output") would wrongly become "/bot/output" — and /bot
+// is read-only in the grader. Use the output dir as-is when absolute.
+const targetDir = isAbsolute(outDir) ? outDir : join(botDir, outDir);
 mkdirSync(targetDir, { recursive: true });
 writeFileSync(join(targetDir, "entry.txt"), SENTENCE, "utf8");
 console.log(`Wrote entry.txt: ${charCount} characters, 1 sentence.`);
